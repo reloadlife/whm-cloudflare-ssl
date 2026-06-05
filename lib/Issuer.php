@@ -94,7 +94,10 @@ class Issuer
         $order = $acme->newOrder($domains);
 
         try {
-            // 1. Publish a TXT record for every pending authorization.
+            // 1. Collect the dns-01 challenge for every pending authorization.
+            //    Apex and wildcard for one domain are SEPARATE authorizations that
+            //    share a single _acme-challenge.<domain> name but need DISTINCT TXT
+            //    values that must coexist (Cloudflare allows multiple TXT per name).
             $challenges = [];
             foreach ($order['order']['authorizations'] as $authzUrl) {
                 $authz = $acme->fetch($authzUrl);
@@ -104,20 +107,53 @@ class Issuer
                 }
                 $c = $acme->dns01($authz);
                 $c['authzUrl'] = $authzUrl;
-                $dns->cleanupStale($c['recordName']);
-                $this->log('  publishing ' . $c['recordName'] . ' TXT for ' . $c['domain']);
-                $dns->publish($c['recordName'], $c['recordValue']);
                 $challenges[] = $c;
             }
 
-            // 2. Let Cloudflare's edge settle, then tell the CA to validate.
             if ($challenges) {
-                $this->log('Waiting for DNS to propagate…');
-                sleep(12);
+                // Purge leftovers ONCE per unique name, before publishing anything —
+                // never between two sibling publishes, or we'd delete a value we
+                // just wrote (apex vs wildcard share the same record name).
+                $cleaned = [];
                 foreach ($challenges as $c) {
-                    $acme->answerChallenge($c['url']);
+                    if (isset($cleaned[$c['recordName']])) { continue; }
+                    $cleaned[$c['recordName']] = true;
+                    $dns->cleanupStale($c['recordName']);
                 }
                 foreach ($challenges as $c) {
+                    $this->log('  publishing ' . $c['recordName'] . ' TXT for ' . $c['domain']);
+                    $dns->publish($c['recordName'], $c['recordValue']);
+                }
+
+                // 2. Let Cloudflare's edge settle, then tell the CA to validate.
+                //    Re-check each authorization right before answering: Let's
+                //    Encrypt reuses authorizations across orders, so one may already
+                //    be 'valid' by now. Answering a non-pending authz returns
+                //    "Unable to update challenge :: authorization must be pending".
+                $this->log('Waiting for DNS to propagate…');
+                sleep(12);
+                $toPoll = [];
+                foreach ($challenges as $c) {
+                    $authz  = $acme->fetch($c['authzUrl']);
+                    $status = $authz['status'] ?? '';
+                    if ($status === 'valid') {
+                        $this->log('  ' . $c['domain'] . ' already authorized.');
+                        continue;
+                    }
+                    if ($status !== 'pending') {
+                        throw new Exception("Authorization for {$c['domain']} is '$status' (expected pending).");
+                    }
+                    // Only answer when the dns-01 challenge itself is still pending.
+                    $chalStatus = 'pending';
+                    foreach (($authz['challenges'] ?? []) as $ch) {
+                        if (($ch['type'] ?? '') === 'dns-01') { $chalStatus = $ch['status'] ?? 'pending'; break; }
+                    }
+                    if ($chalStatus === 'pending') {
+                        $acme->answerChallenge($c['url']);
+                    }
+                    $toPoll[] = $c;
+                }
+                foreach ($toPoll as $c) {
                     $this->log('  validating ' . $c['domain'] . '…');
                     $acme->pollStatus($c['authzUrl'], 'authorization');
                 }

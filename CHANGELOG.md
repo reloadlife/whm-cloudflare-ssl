@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-06-06
+
+### Fixed
+
+- **DNS-01 issuance for domains with both an apex and a wildcard SAN.** Stale
+  `_acme-challenge` cleanup ran before every publish and deleted the sibling TXT
+  value just written (apex and `*.domain` share one record name but need two
+  coexisting values), and the challenge-answer step did not re-check
+  authorization state — so a reused (already `valid`) authorization triggered
+  `Unable to update challenge :: authorization must be pending`. Cleanup now runs
+  once per record name before any publish, and each authorization is re-checked
+  and only answered while still `pending`.
+- **WHM certificate install (`whmapi1 installssl`).** Used the wrong parameter
+  names (`cert`/`cabundle` instead of `crt`/`cab`) and passed multi-line PEM
+  blobs as URI-escaped command-line values, which whmapi1 corrupted. This
+  surfaced as *"A certificate and private key must be provided"* and *"did not
+  find the Certificate Authority Bundle that matches this certificate"*. PEMs are
+  now staged in private `0600` temp files and passed via the `@<file>` value
+  form, with the correct `crt`/`key`/`cab` parameters.
+
 ## [1.0.0] - 2026-06-05
 
 ### Added
