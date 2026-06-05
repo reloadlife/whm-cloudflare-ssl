@@ -1,0 +1,359 @@
+/* ==========================================================================
+   whm-cloudflare-dns — UI stylesheet
+   Self-contained, offline-safe (no external fonts / CDNs). Styles exactly the
+   markup emitted by whm/index.php so it feels at home inside WHM's admin UI.
+   Palette: neutral grays + Cloudflare-orange accent (#f6821f).
+   ========================================================================== */
+
+/* ----------------------------- design tokens ----------------------------- */
+:root {
+  --cf-orange:      #f6821f;
+  --cf-orange-dark: #d96f10;
+  --ink:            #1f2933;   /* primary text   */
+  --ink-soft:       #52606d;   /* secondary text */
+  --muted:          #7b8794;   /* hints          */
+  --line:           #dfe3e8;   /* borders        */
+  --line-soft:      #eef1f4;   /* hairlines      */
+  --bg:             #f4f6f8;   /* page bg        */
+  --surface:        #ffffff;   /* cards/tables   */
+  --row-hover:      #fafbfc;
+  --ok-bg:          #e6f4ea;
+  --ok-fg:          #1e6b39;
+  --ok-line:        #bce3c8;
+  --err-bg:         #fdecea;
+  --err-fg:         #a4282a;
+  --err-line:       #f3c5c2;
+  --radius:         6px;
+  --shadow:         0 1px 2px rgba(31, 41, 51, .06), 0 1px 3px rgba(31, 41, 51, .08);
+}
+
+/* ----------------------------- base / reset ------------------------------ */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+a { color: var(--cf-orange-dark); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 28px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ----------------------------- header / nav ------------------------------ */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--ink);
+}
+
+nav { display: flex; gap: 6px; }
+
+nav a {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+nav a:hover { background: var(--line-soft); text-decoration: none; }
+/* Active state — there is no server-side flag, so we color the orange accent
+   on hover/focus to keep nav feeling lively. */
+nav a:focus { outline: 2px solid var(--cf-orange); outline-offset: 1px; }
+
+/* ----------------------------- flash banners ----------------------------- */
+.flash {
+  margin: 16px 0;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+.flash a { font-weight: 600; text-decoration: underline; }
+.flash.ok  { background: var(--ok-bg);  color: var(--ok-fg);  border-color: var(--ok-line); }
+.flash.ok  a { color: var(--ok-fg); }
+.flash.err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-line); }
+.flash.err a { color: var(--err-fg); }
+
+/* ----------------------------- cards ------------------------------------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin: 16px 0;
+}
+/* A <details class="card"> collapses its own padding into the summary. */
+details.card { padding: 0; }
+details.card > summary { padding: 14px 18px; }
+details.card[open] > summary { border-bottom: 1px solid var(--line-soft); }
+details.card > .recform { padding: 16px 18px; }
+
+/* ----------------------------- tables ------------------------------------ */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin: 8px 0 24px;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+
+th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--muted);
+  background: #f8f9fb;
+}
+
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td, table tr:hover td { background: var(--row-hover); }
+/* Last column tends to hold action buttons/forms — keep them snug & right. */
+td:last-child { white-space: nowrap; }
+
+/* ----------------------------- buttons ----------------------------------- */
+/* Bare <button> (Save & verify, Add, Update) and .btn share one look. */
+button,
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 7px 14px;
+  border: 1px solid var(--cf-orange);
+  border-radius: var(--radius);
+  background: var(--cf-orange);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+button:hover,
+.btn:hover { background: var(--cf-orange-dark); border-color: var(--cf-orange-dark); text-decoration: none; }
+button:focus-visible,
+.btn:focus-visible { outline: 2px solid var(--cf-orange); outline-offset: 2px; }
+
+/* Outline / secondary */
+.btn.ghost {
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+.btn.ghost:hover {
+  background: var(--line-soft);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+/* Destructive */
+.btn.danger {
+  background: var(--surface);
+  color: var(--err-fg);
+  border-color: var(--err-line);
+}
+.btn.danger:hover {
+  background: var(--err-fg);
+  color: #fff;
+  border-color: var(--err-fg);
+}
+
+/* ----------------------------- form fields ------------------------------- */
+label {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin: 12px 0 5px;
+}
+.card > label:first-of-type { margin-top: 0; }
+
+input,
+select {
+  font: inherit;
+  color: var(--ink);
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.card input[type="text"],
+.card input[type="password"] { display: block; width: 100%; }
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--cf-orange);
+  box-shadow: 0 0 0 3px rgba(246, 130, 31, .15);
+}
+
+.card button { margin-top: 16px; }
+
+/* ----------------------------- record form ------------------------------- */
+/* Horizontal, wraps on small screens. Used for add + inline edit forms. */
+.recform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.recform select { flex: 0 0 auto; }
+.recform input[name="name"]    { flex: 1 1 140px; min-width: 120px; }
+.recform input[name="content"] { flex: 2 1 220px; min-width: 160px; }
+.recform input[type="number"]  { flex: 0 0 auto; }
+.recform button { margin-top: 0; }
+
+/* Checkbox label (proxy toggle) */
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.chk input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--cf-orange);
+}
+
+/* Inline delete form sits beside the edit <details> in the actions cell. */
+.inline {
+  display: inline-block;
+  margin: 0 0 0 4px;
+}
+
+/* ----------------------------- details / summary ------------------------- */
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-soft);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+/* Standalone (non-button) summaries get a disclosure triangle. */
+details > summary:not(.btn)::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--muted);
+  transition: transform .12s ease;
+}
+details[open] > summary:not(.btn)::before { transform: rotate(90deg); }
+/* A summary styled as .btn.ghost (the row "edit" toggle) renders inline-block. */
+details > summary.btn { display: inline-block; }
+details:not(.card)[open] > summary.btn { margin-bottom: 8px; }
+
+/* ----------------------------- utilities --------------------------------- */
+.mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+p.hint { margin: 10px 0; }
+
+/* ----------------------------- footer ------------------------------------ */
+footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ----------------------------- responsive -------------------------------- */
+@media (max-width: 640px) {
+  .wrap { padding: 14px 14px 40px; }
+  header { flex-direction: column; align-items: flex-start; }
+  h2 { flex-wrap: wrap; }
+
+  /* Stack record form fields full-width on narrow screens. */
+  .recform { flex-direction: column; align-items: stretch; }
+  .recform select,
+  .recform input,
+  .recform .chk,
+  .recform button { width: 100%; flex: 1 1 auto; }
+  .recform input[type="number"] { width: 100% !important; }
+
+  /* Let wide tables scroll horizontally instead of overflowing. */
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* ----------------------------- SSL plugin extras ------------------------- */
+/* Issuance progress log (the step-by-step output of an issue/renew run). */
+pre.log {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 340px;
+  overflow: auto;
+  margin: 16px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+/* Make the CA / key-type selects in Settings read as full-width fields. */
+.card select { display: block; width: 100%; max-width: 360px; }
+.card textarea {
+  display: block; width: 100%;
+  color: var(--ink);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.card textarea:focus {
+  outline: none;
+  border-color: var(--cf-orange);
+  box-shadow: 0 0 0 3px rgba(246, 130, 31, .15);
+}

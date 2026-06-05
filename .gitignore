@@ -1,0 +1,17 @@
+# NOTE: This plugin's secrets (the Cloudflare API token, egress config, CSRF
+# secret) live ONLY on the server under /var/cpanel/cloudflare — they are never
+# part of this repository, so there is nothing secret here to ignore. The
+# entries below just keep editor/OS cruft out of commits.
+
+# macOS
+.DS_Store
+
+# Editor / temp files
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+
+# Logs
+*.log

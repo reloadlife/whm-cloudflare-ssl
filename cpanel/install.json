@@ -1,0 +1,16 @@
+[
+    {
+        "type": "link",
+        "id": "cloudflare_ssl",
+        "group_id": "security",
+        "order": 100,
+        "name": "Cloudflare SSL",
+        "description": "Issue Let's Encrypt / ZeroSSL certificates for your domains via Cloudflare DNS-01.",
+        "icon": "cloudflare_ssl.svg",
+        "uri": "cloudflare_ssl/index.live.php",
+        "target": "_self",
+        "feature": "cloudflare_ssl",
+        "featuremanager": 1,
+        "search_text": "cloudflare ssl tls certificate lets encrypt zerossl acme dns-01 https wildcard"
+    }
+]

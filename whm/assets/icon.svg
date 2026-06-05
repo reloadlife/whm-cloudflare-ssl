@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Cloudflare SSL">
+  <title>Cloudflare SSL</title>
+  <!-- Padlock body in Cloudflare orange -->
+  <rect x="12" y="21" width="24" height="18" rx="3" fill="#f6821f"/>
+  <!-- Shackle -->
+  <path d="M17 21v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#d96f10" stroke-width="3" stroke-linecap="round"/>
+  <!-- Keyhole highlight -->
+  <circle cx="24" cy="28" r="2.6" fill="#fff"/>
+  <rect x="22.8" y="29.5" width="2.4" height="6" rx="1.2" fill="#fff"/>
+</svg>
